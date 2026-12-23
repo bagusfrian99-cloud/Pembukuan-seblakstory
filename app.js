@@ -1,4 +1,4 @@
-const APP_VERSION="3.4.37";
+const APP_VERSION="3.4.38";
 let pendingVoiceStock=null;
 const KEY="seblak_story_v314";
 const HOME_KEY="seblak_story_rumah_v1";
@@ -1039,10 +1039,10 @@ function updateBuyPriceInfo(){
   $("buyPriceDiff").textContent=formatPriceDiff(current,last);
   $("buyPriceDiff").className=`priceDiff ${last&&current?(current>last?"up":current<last?"down":"same"):""}`;
 }
-function openBuy(id){let x=stocks.find(a=>a.id==id);if(!x)return;$("buyModal").classList.add("show");$("buyId").value=id;$("buyPack").value=1;const last=getLastBuyPrice(x);setNominalValue($("buyPrice"),last||0);$("buyLabel").textContent=`Beli ${x.name}`;$("buyInfo").textContent=`Stok sekarang: ${x.qty} pack`;updateBuyTotal();updateBuyPriceInfo()}
+function openBuy(id){let x=stocks.find(a=>a.id==id);if(!x)return;$("buyModal").classList.add("show");$("buyId").value=id;$("buyPack").value=1;$("buyPayment").value="Tunai";const last=getLastBuyPrice(x);setNominalValue($("buyPrice"),last||0);$("buyLabel").textContent=`Beli ${x.name}`;$("buyInfo").textContent=`Stok sekarang: ${x.qty} pack`;updateBuyTotal();updateBuyPriceInfo()}
 function closeBuy(){$("buyModal").classList.remove("show")}
 function updateBuyTotal(){let packs=Number($("buyPack").value)||0,price=parseNominalInput($("buyPrice"));$("buyTotal").textContent=money(packs*price);updateBuyPriceInfo()}
-function saveBuy(){let id=Number($("buyId").value),packs=Number($("buyPack").value),price=parseNominalInput($("buyPrice")),x=stocks.find(a=>a.id===id);if(!x||packs<=0)return appAlert("Jumlah pack harus lebih dari 0.","Data tidak valid");if(price<=0)return appAlert("Harga per pack wajib diisi.","Data belum lengkap");let total=packs*price;x.qty+=packs;x.lastBuyPrice=price;store.tx.push({id:Date.now(),type:"out",date:localDT(),name:`Pembelian stok - ${x.name}`,amount:total,paymentMethod:"Tunai",note:`${packs} pack × ${money(price)} per pack`});persist();closeBuy();renderStock();renderDashboard();renderTransactions();renderReport();appAlert(`Pembelian tersimpan. Total ${money(total)} masuk ke Pengeluaran Hari Ini.`,"Pembelian tersimpan")}
+function saveBuy(){let id=Number($("buyId").value),packs=Number($("buyPack").value),price=parseNominalInput($("buyPrice")),x=stocks.find(a=>a.id===id);if(!x||packs<=0)return appAlert("Jumlah pack harus lebih dari 0.","Data tidak valid");if(price<=0)return appAlert("Harga per pack wajib diisi.","Data belum lengkap");let total=packs*price;x.qty+=packs;x.lastBuyPrice=price;store.tx.push({id:Date.now(),type:"out",date:localDT(),name:`Pembelian stok - ${x.name}`,amount:total,paymentMethod:$("buyPayment").value||"Tunai",note:`${packs} pack × ${money(price)} per pack`});persist();closeBuy();renderStock();renderDashboard();renderTransactions();renderReport();appAlert(`Pembelian tersimpan. Total ${money(total)} masuk ke Pengeluaran Hari Ini.`,"Pembelian tersimpan")}
 function openEditDelete(id){
   let x=stocks.find(a=>a.id==id); if(!x)return;
   appChoice(`Pilih aksi untuk ${x.name}.`,[
